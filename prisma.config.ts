@@ -1,0 +1,13 @@
+import path from 'node:path'
+import { defineConfig } from 'prisma/config'
+import { config } from 'dotenv'
+
+// Load .env for CLI commands (migrate, generate, studio, etc.)
+config()
+
+export default defineConfig({
+  schema: path.join('prisma', 'schema.prisma'),
+  datasource: {
+    url: process.env.DATABASE_URL ?? 'file:./dev.db',
+  },
+})

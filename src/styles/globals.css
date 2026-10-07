@@ -1,0 +1,392 @@
+/* ==========================================================================
+   DashTeam — Global Styles & Design Tokens
+   Dark mode is canonical (default). Light mode overrides via [data-theme="light"].
+   Token names match DESIGN.md exactly (AD-7).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Minimal CSS Reset
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Design Tokens — Dark Mode (canonical, :root)
+   -------------------------------------------------------------------------- */
+:root {
+  /* Colors */
+  --background: #050d12;
+  --surface: #0a1929;
+  --surface-raised: #0d2137;
+  --border: rgba(0, 229, 255, 0.12);
+  --border-strong: rgba(0, 229, 255, 0.25);
+  --text-primary: #e2f8ff;
+  --text-secondary: #6b9aaa;
+  --accent: #00e5ff;
+  --accent-foreground: #03090e;
+  --accent-subtle: rgba(0, 229, 255, 0.08);
+  --accent-glow: rgba(0, 229, 255, 0.25);
+  --success: #00f5a0;
+  --warning: #fbbf24;
+  --danger: #f43f5e;
+  --glass-bg: rgba(0, 229, 255, 0.04);
+  --glass-blur: blur(12px);
+
+  /* Typography */
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", "Fira Code", "Cascadia Code", Consolas,
+    "Liberation Mono", monospace;
+
+  /* Type scale */
+  --font-size-label: 11px;
+  --font-size-meta: 12.5px;
+  --font-size-body: 13.5px;
+  --font-size-subtitle: 15px;
+  --font-size-page-title: 22px;
+  --font-size-display-min: 28px;
+  --font-size-display-max: 36px;
+
+  /* Border radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  /* Spacing (4px base grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+}
+
+/* --------------------------------------------------------------------------
+   Design Tokens — Light Mode override
+   -------------------------------------------------------------------------- */
+[data-theme="light"] {
+  --background: #f0fbff;
+  --surface: #ffffff;
+  --surface-raised: #e6f7fc;
+  --border: rgba(0, 150, 180, 0.18);
+  --border-strong: rgba(0, 150, 180, 0.4);
+  --text-primary: #062733;
+  --text-secondary: #4a7a8a;
+  --accent: #0099bb;
+  --accent-foreground: #ffffff;
+  --accent-subtle: rgba(0, 153, 187, 0.08);
+  --accent-glow: rgba(0, 153, 187, 0.25);
+  --glass-bg: rgba(0, 153, 187, 0.04);
+  /* success, warning, danger remain the same as dark mode */
+}
+
+/* --------------------------------------------------------------------------
+   Base Styles
+   -------------------------------------------------------------------------- */
+html {
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  color: var(--text-primary);
+  background-color: var(--background);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+  font-family: var(--font-body);
+}
+
+img,
+svg {
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   Background Mesh (gradient blobs — static in MVP per DESIGN.md §1)
+   -------------------------------------------------------------------------- */
+.bg-mesh {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bg-mesh::before,
+.bg-mesh::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.08;
+  filter: blur(80px);
+}
+
+/* Blob 1: cyan top-left */
+.bg-mesh::before {
+  width: 600px;
+  height: 600px;
+  background: #00e5ff;
+  top: -100px;
+  left: -100px;
+}
+
+/* Blob 2: violet bottom-right */
+.bg-mesh::after {
+  width: 700px;
+  height: 700px;
+  background: #7c3aed;
+  bottom: -150px;
+  right: -150px;
+}
+
+/* --------------------------------------------------------------------------
+   Top Bar
+   -------------------------------------------------------------------------- */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-8);
+  z-index: 100;
+}
+
+.topbar__wordmark {
+  font-size: var(--font-size-subtitle);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* --------------------------------------------------------------------------
+   Page Layout
+   -------------------------------------------------------------------------- */
+.page-main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: calc(56px + var(--space-8)) var(--space-8) var(--space-8);
+}
+
+.page-header {
+  margin-bottom: var(--space-8);
+}
+
+.page-title {
+  font-size: var(--font-size-page-title);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: var(--space-2);
+}
+
+.page-subtitle {
+  font-size: var(--font-size-body);
+  color: var(--text-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   Team Grid
+   -------------------------------------------------------------------------- */
+.teams-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--space-4);
+}
+
+/* --------------------------------------------------------------------------
+   Empty State
+   -------------------------------------------------------------------------- */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-8) 0;
+  text-align: center;
+  min-height: 320px;
+}
+
+.empty-state__icon {
+  font-size: 48px;
+  opacity: 0.5;
+}
+
+.empty-state__message {
+  font-size: var(--font-size-subtitle);
+  color: var(--text-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   Team Card (glass-card extended)
+   -------------------------------------------------------------------------- */
+.team-card {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: 0 0 32px 0 var(--team-glow, transparent);
+  transition: box-shadow 180ms ease, background 180ms ease;
+}
+
+.team-card:hover {
+  background: var(--surface-raised);
+  box-shadow: 0 0 48px 0 var(--team-glow-hover, transparent);
+}
+
+.team-card__accent-bar {
+  height: 4px;
+  background: var(--team-color, var(--accent));
+  width: 100%;
+}
+
+.team-card__body {
+  padding: 20px 20px 16px;
+}
+
+.team-card__name {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.team-card__description {
+  font-size: var(--font-size-body);
+  color: var(--text-secondary);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  text-overflow: ellipsis;
+  line-height: 1.5;
+}
+
+.team-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  background: var(--accent-subtle);
+  color: var(--accent);
+  font-size: var(--font-size-meta);
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: var(--radius-sm);
+}
+
+.team-card__footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-4);
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+.btn-filled {
+  display: inline-flex;
+  align-items: center;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: 600;
+  font-size: var(--font-size-body);
+  border-radius: var(--radius-md);
+  padding: 8px 16px;
+  border: none;
+  box-shadow: 0 0 12px var(--accent-glow);
+  cursor: pointer;
+  text-decoration: none;
+  transition: box-shadow 180ms ease, filter 180ms ease;
+}
+
+.btn-filled:hover {
+  box-shadow: 0 0 20px var(--accent-glow);
+  filter: brightness(1.08);
+}
+
+.btn-filled:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--font-size-body);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 8px 16px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.btn-ghost:hover {
+  background: var(--accent-subtle);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.btn-outline-accent {
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  font-weight: 500;
+  font-size: var(--font-size-body);
+  border-radius: var(--radius-md);
+  padding: 8px 16px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 180ms ease, box-shadow 180ms ease;
+}
+
+.btn-outline-accent:hover {
+  background: var(--accent-subtle);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
