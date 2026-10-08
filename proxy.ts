@@ -1,29 +1,31 @@
-import type { NextRequest } from 'next/server'
+import { NextResponse, type NextRequest } from 'next/server'
+import { auth } from '@/lib/auth'
 
-/**
- * Next.js 16 proxy (renamed from middleware.ts in v<16).
- * Auth guard is Deferred (AD-5). The mechanism (better-auth / iron-session /
- * next-auth v5) is to be decided before implementing write routes.
- *
- * Routes that will require auth protection when implemented:
- *   - /times/novo
- *   - /times/:slug/editar
- *   - /admin
- *   - /admin/*
- *
- * Example matcher config (uncomment when auth is implemented):
- */
+export const config = {
+  matcher: ['/admin', '/admin/:path*', '/times/:slug*/editar'],
+}
 
-// export const config = {
-//   matcher: [
-//     '/times/novo',
-//     '/times/:slug/editar',
-//     '/admin',
-//     '/admin/:path*',
-//   ],
-// }
+export default async function middleware(request: NextRequest) {
+  let session: Awaited<ReturnType<typeof auth.api.getSession>>
+  try {
+    session = await auth.api.getSession({ headers: request.headers })
+  } catch {
+    return NextResponse.next()
+  }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export default function middleware(_request: NextRequest) {
-  // Auth guard: Deferred — no-op for now.
+  if (!session) {
+    const url = new URL('/login', request.url)
+    url.searchParams.set('callbackUrl', request.nextUrl.pathname)
+    return NextResponse.redirect(url)
+  }
+
+  // Role guard: only admins may access /admin/*
+  const isAdminRoute = request.nextUrl.pathname === '/admin' ||
+    request.nextUrl.pathname.startsWith('/admin/')
+
+  if (isAdminRoute && session.user.role !== 'admin') {
+    return NextResponse.redirect(new URL('/', request.url))
+  }
+
+  return NextResponse.next()
 }
