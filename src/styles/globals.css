@@ -794,3 +794,342 @@ svg {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* ==========================================================================
+   Create Team — /times/novo
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Back link
+   -------------------------------------------------------------------------- */
+.back-link {
+  display: inline-block;
+  color: var(--text-secondary);
+  font-size: var(--font-size-body);
+  margin-bottom: var(--space-4);
+  transition: color 180ms ease;
+}
+
+.back-link:hover {
+  color: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   Page wrapper
+   -------------------------------------------------------------------------- */
+.create-team-page {
+  /* inherits .page-main layout */
+}
+
+/* --------------------------------------------------------------------------
+   Two-column grid
+   -------------------------------------------------------------------------- */
+.create-team__layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.create-team__column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* --------------------------------------------------------------------------
+   Section grouping inside a column
+   -------------------------------------------------------------------------- */
+.create-team__section {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.create-team__section-title {
+  font-size: var(--font-size-subtitle);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Form fields
+   -------------------------------------------------------------------------- */
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.form-label {
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   Inputs — glass style (AD-6, DESIGN.md §7.6)
+   -------------------------------------------------------------------------- */
+.glass-input {
+  background: rgba(0, 229, 255, 0.04);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  padding: 8px 12px;
+  outline: none;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+  width: 100%;
+}
+
+.glass-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.glass-input::placeholder {
+  color: var(--text-secondary);
+  font-style: normal;
+}
+
+.glass-textarea {
+  resize: vertical;
+  min-height: 72px;
+  line-height: 1.5;
+}
+
+.glass-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b9aaa' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+  cursor: pointer;
+}
+
+.glass-select option {
+  background: var(--surface-raised);
+  color: var(--text-primary);
+}
+
+/* --------------------------------------------------------------------------
+   Color swatch grid
+   -------------------------------------------------------------------------- */
+.color-swatch-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.color-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--swatch-color, #ccc);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  padding: 0;
+}
+
+.color-swatch:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 8px var(--swatch-color, transparent);
+}
+
+.color-swatch--selected {
+  border-color: var(--text-primary);
+  box-shadow: 0 0 12px var(--swatch-color, transparent);
+  transform: scale(1.12);
+}
+
+/* --------------------------------------------------------------------------
+   Member rows
+   -------------------------------------------------------------------------- */
+.member-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.member-row__header {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: var(--space-2);
+  padding: 0 var(--space-1);
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.member-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.member-row__fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.member-row__delete {
+  padding: 6px 10px;
+  font-size: var(--font-size-meta);
+  color: var(--danger);
+  border-color: var(--danger);
+  opacity: 0.7;
+  transition: opacity 180ms ease;
+}
+
+.member-row__delete:hover {
+  opacity: 1;
+  background: rgba(244, 63, 94, 0.08);
+}
+
+.members-empty-note {
+  font-size: var(--font-size-body);
+  color: var(--text-secondary);
+  font-style: italic;
+  opacity: 0.7;
+}
+
+.member-add-btn {
+  align-self: flex-start;
+}
+
+/* --------------------------------------------------------------------------
+   Card preview (inline in left column)
+   -------------------------------------------------------------------------- */
+.card-preview {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: 0 0 32px 0 var(--team-glow, transparent);
+  transition: box-shadow 180ms ease;
+}
+
+.card-preview__accent-bar {
+  height: 4px;
+  background: var(--team-color, var(--accent));
+  width: 100%;
+}
+
+.card-preview__body {
+  padding: 16px 20px;
+}
+
+.card-preview__name {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.card-preview__description {
+  font-size: var(--font-size-body);
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: var(--space-3);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  text-overflow: ellipsis;
+}
+
+.card-preview__description--placeholder {
+  opacity: 0.45;
+  font-style: italic;
+}
+
+.card-preview__badges {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* --------------------------------------------------------------------------
+   Action bar
+   -------------------------------------------------------------------------- */
+.create-team__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+
+.create-team__error {
+  flex: 1;
+  font-size: var(--font-size-body);
+  color: var(--danger);
+}
+
+.create-team__save--dirty {
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+
+/* ==========================================================================
+   Team Request Pending — /times/novo/pendente
+   ========================================================================== */
+
+.pending-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 56px);
+}
+
+.pending-page__card {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-8);
+  max-width: 520px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+
+.pending-page__icon {
+  font-size: 48px;
+  opacity: 0.8;
+}
+
+.pending-page__title {
+  font-size: var(--font-size-page-title);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.pending-page__message {
+  font-size: var(--font-size-body);
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
