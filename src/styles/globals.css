@@ -1195,3 +1195,257 @@ svg {
   border-radius: var(--radius-md);
   padding: var(--space-3) var(--space-4);
 }
+
+/* ==========================================================================
+   Admin Panel — /admin
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Layout: sidebar grid
+   -------------------------------------------------------------------------- */
+.admin-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+}
+
+/* --------------------------------------------------------------------------
+   Sidebar
+   -------------------------------------------------------------------------- */
+.admin-sidebar {
+  border-right: 1px solid var(--border);
+  padding: 1.5rem 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.admin-sidebar__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0 var(--space-5) var(--space-5);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--space-4);
+}
+
+.admin-sidebar__wordmark {
+  font-size: var(--font-size-subtitle);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+
+.admin-sidebar__admin-label {
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.admin-sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  flex: 1;
+  padding: 0 var(--space-3);
+}
+
+.admin-sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-body);
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.admin-sidebar__link:hover {
+  background: var(--accent-subtle);
+  color: var(--text-primary);
+}
+
+.admin-sidebar__link--active {
+  background: var(--accent-subtle);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.admin-sidebar__link-icon {
+  font-size: 16px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.admin-sidebar__footer {
+  padding: var(--space-4) var(--space-3) 0;
+  border-top: 1px solid var(--border);
+  margin-top: var(--space-4);
+}
+
+.admin-sidebar__signout {
+  width: 100%;
+  justify-content: center;
+}
+
+/* --------------------------------------------------------------------------
+   Main content area
+   -------------------------------------------------------------------------- */
+.admin-main {
+  padding: 2rem;
+}
+
+.admin-page {
+  max-width: 860px;
+}
+
+/* --------------------------------------------------------------------------
+   Pending team list
+   -------------------------------------------------------------------------- */
+.pending-team-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* --------------------------------------------------------------------------
+   Pending team row
+   -------------------------------------------------------------------------- */
+.pending-team-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.pending-team-row:hover {
+  background: var(--surface-raised);
+  border-color: var(--border-strong);
+}
+
+.pending-team-row__accent {
+  flex-shrink: 0;
+  width: 4px;
+  height: 48px;
+  border-radius: 2px;
+}
+
+.pending-team-row__info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.pending-team-row__name {
+  font-size: var(--font-size-subtitle);
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pending-team-row__description {
+  font-size: var(--font-size-body);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pending-team-row__meta {
+  font-size: var(--font-size-meta);
+  color: var(--text-secondary);
+}
+
+.pending-team-row__error {
+  font-size: var(--font-size-meta);
+  color: var(--danger);
+  margin-top: var(--space-1);
+}
+
+.pending-team-row__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Approve / Reject buttons
+   -------------------------------------------------------------------------- */
+.btn-approve {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(0, 245, 160, 0.12);
+  color: #00f5a0;
+  border: 1px solid rgba(0, 245, 160, 0.35);
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  border-radius: var(--radius-md);
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: background 180ms ease, box-shadow 180ms ease;
+  font-family: var(--font-body);
+}
+
+.btn-approve:hover:not(:disabled) {
+  background: rgba(0, 245, 160, 0.2);
+  box-shadow: 0 0 10px rgba(0, 245, 160, 0.3);
+}
+
+.btn-approve:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-reject {
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid rgba(244, 63, 94, 0.4);
+  font-size: var(--font-size-body);
+  font-weight: 500;
+  border-radius: var(--radius-md);
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: background 180ms ease, box-shadow 180ms ease;
+  font-family: var(--font-body);
+}
+
+.btn-reject:hover:not(:disabled) {
+  background: rgba(244, 63, 94, 0.08);
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.2);
+}
+
+.btn-reject:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------------
+   Admin empty state
+   -------------------------------------------------------------------------- */
+.admin-empty {
+  font-size: var(--font-size-body);
+  color: var(--text-secondary);
+  font-style: italic;
+  padding: var(--space-6) 0;
+}
