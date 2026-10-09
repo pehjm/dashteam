@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import Link from 'next/link'
 import { db } from '@/lib/db'
 import { getTeamId } from '@/lib/get-team-id'
 import { hexToRgba } from '@/lib/color-utils'
@@ -66,7 +67,15 @@ export default async function TeamDashboardPage({ params }: PageProps) {
             />
             <div className="team-header__accent-bar" style={{ background: team.color }} />
             <div className="team-header__body">
-              <h1 className="team-header__name">{team.name}</h1>
+              <div className="team-header__title-row">
+                <h1 className="team-header__name">{team.name}</h1>
+                <Link
+                  href={`/times/${slug}/editar`}
+                  className="btn-ghost team-header__edit-link"
+                >
+                  Editar time
+                </Link>
+              </div>
               {team.description && (
                 <p className="team-header__description">{team.description}</p>
               )}
