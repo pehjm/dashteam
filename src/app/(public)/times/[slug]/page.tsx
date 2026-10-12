@@ -105,6 +105,7 @@ export default async function TeamDashboardPage({ params }: PageProps) {
                   teamSlug={slug}
                   sectionType={sectionType}
                   label={section.label}
+                  description={'description' in section ? section.description || undefined : undefined}
                   icon={section.icon}
                   count={count}
                   teamColor={team.color}

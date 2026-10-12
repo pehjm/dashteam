@@ -532,6 +532,13 @@ svg {
   padding: var(--space-4) var(--space-5) var(--space-5);
 }
 
+.accordion-section__description {
+  font-size: var(--font-size-meta);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-4);
+  line-height: 1.5;
+}
+
 /* --- Section empty state --- */
 .section-empty {
   color: var(--text-secondary);
@@ -1134,6 +1141,10 @@ svg {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-3);
+}
+
+.section-row__description-field {
+  margin-top: var(--space-2);
 }
 
 .section-row__delete {

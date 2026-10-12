@@ -7,6 +7,7 @@ interface AccordionSectionProps {
   teamSlug: string
   sectionType: SectionType
   label: string
+  description?: string
   icon: string
   count: number
   teamColor?: string
@@ -17,6 +18,7 @@ export function AccordionSection({
   teamSlug,
   sectionType,
   label,
+  description,
   icon,
   count,
   teamColor,
@@ -92,7 +94,14 @@ export function AccordionSection({
         hidden={!isOpen}
       >
         {/* Only render children after mount to avoid SSR/hydration mismatch with localStorage */}
-        {mounted && <div className="accordion-section__inner">{children}</div>}
+        {mounted && (
+          <div className="accordion-section__inner">
+            {description && (
+              <p className="accordion-section__description">{description}</p>
+            )}
+            {children}
+          </div>
+        )}
       </div>
     </section>
   )

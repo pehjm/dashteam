@@ -549,7 +549,7 @@ export function EditTeamForm({ slug, initialData, initialMembers, initialSection
                         </div>
                         <div className="form-field">
                           <label className="form-label">
-                            Label{sec.type === 'custom' ? ' *' : ''}
+                            Nome{sec.type === 'custom' ? ' *' : ''}
                           </label>
                           <input
                             type="text"
@@ -557,18 +557,7 @@ export function EditTeamForm({ slug, initialData, initialMembers, initialSection
                             placeholder={sec.type === 'custom' ? 'Ex.: Swagger' : SECTION_TYPE_LABELS[sec.type] ?? ''}
                             value={sec.label}
                             onChange={(e) => updateSection(sec.localId, 'label', e.target.value)}
-                            aria-label="Label da seção"
-                          />
-                        </div>
-                        <div className="form-field">
-                          <label className="form-label">Descrição</label>
-                          <input
-                            type="text"
-                            className="glass-input"
-                            placeholder="Descrição opcional da seção"
-                            value={sec.description}
-                            onChange={(e) => updateSection(sec.localId, 'description', e.target.value)}
-                            aria-label="Descrição da seção"
+                            aria-label="Nome da seção"
                           />
                         </div>
                       </div>
@@ -580,6 +569,17 @@ export function EditTeamForm({ slug, initialData, initialMembers, initialSection
                       >
                         ✕
                       </button>
+                    </div>
+                    <div className="form-field section-row__description-field">
+                      <label className="form-label">Descrição</label>
+                      <textarea
+                        className="glass-input glass-textarea"
+                        placeholder="Descrição opcional da seção"
+                        value={sec.description}
+                        onChange={(e) => updateSection(sec.localId, 'description', e.target.value)}
+                        aria-label="Descrição da seção"
+                        rows={3}
+                      />
                     </div>
 
                     {/* Links for this section */}
