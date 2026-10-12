@@ -59,6 +59,7 @@ export interface Section {
   teamId: number
   type: SectionType
   label: string
+  description: string
   icon: string
   active: boolean
   order: number

@@ -235,6 +235,7 @@ export async function PATCH(
 
         const rawLabel = typeof section.label === 'string' ? section.label.trim() : ''
         const label = rawLabel || SECTION_DEFAULT_LABELS[rawType] || ''
+        const sectionDescription = typeof section.description === 'string' ? section.description.trim() : ''
 
         // custom type requires a label; non-custom types fall back to default
         if (rawType === 'custom' && !rawLabel) continue
@@ -247,13 +248,13 @@ export async function PATCH(
           // Update existing section — scope to teamId (cross-team guard); persist type changes
           await tx.section.update({
             where: { id: section.id, teamId },
-            data: { type: rawType, label, order },
+            data: { type: rawType, label, description: sectionDescription, order },
           })
           sectionId = section.id
         } else {
           // Create new section
           const created = await tx.section.create({
-            data: { teamId, type: rawType, label, order, active: true },
+            data: { teamId, type: rawType, label, description: sectionDescription, order, active: true },
           })
           sectionId = created.id
         }

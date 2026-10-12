@@ -52,11 +52,12 @@ model Section {
   id     Int     @id @default(autoincrement())
   teamId Int
   // type values: "members" | "systems" | "git" | "boards" | "databases" | "docs" | "custom"
-  type   String
-  label  String
-  icon   String  @default("")
-  active Boolean @default(true)
-  order  Int     @default(0)
+  type        String
+  label       String
+  description String  @default("")
+  icon        String  @default("")
+  active      Boolean @default(true)
+  order       Int     @default(0)
 
   team  Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
   links Link[]

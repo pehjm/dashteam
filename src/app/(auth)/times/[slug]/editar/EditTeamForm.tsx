@@ -33,6 +33,7 @@ interface SectionRow {
   localId: string
   type: string   // 'git' | 'boards' | 'databases' | 'docs' | 'custom'
   label: string
+  description: string
   links: LinkRow[]
 }
 
@@ -193,12 +194,13 @@ export function EditTeamForm({ slug, initialData, initialMembers, initialSection
         localId: crypto.randomUUID(),
         type,
         label: SECTION_TYPE_LABELS[type] ?? type,
+        description: '',
         links: [],
       },
     ])
   }
 
-  function updateSection(localId: string, field: keyof Pick<SectionRow, 'label' | 'type'>, value: string) {
+  function updateSection(localId: string, field: keyof Pick<SectionRow, 'label' | 'type' | 'description'>, value: string) {
     setSections((prev) =>
       prev.map((s) => (s.localId === localId ? { ...s, [field]: value } : s)),
     )
@@ -281,10 +283,11 @@ export function EditTeamForm({ slug, initialData, initialMembers, initialSection
             chatPlatform: cp,
             chatUrl,
           })),
-          sections: sections.map(({ id, type, label, links }) => ({
+          sections: sections.map(({ id, type, label, description: sDesc, links }) => ({
             ...(id !== undefined ? { id } : {}),
             type,
             label,
+            description: sDesc,
             links: links.map(({ id: lid, name: ln, hmlUrl, prodUrl }) => ({
               ...(lid !== undefined ? { id: lid } : {}),
               name: ln,
@@ -555,6 +558,17 @@ export function EditTeamForm({ slug, initialData, initialMembers, initialSection
                             value={sec.label}
                             onChange={(e) => updateSection(sec.localId, 'label', e.target.value)}
                             aria-label="Label da seção"
+                          />
+                        </div>
+                        <div className="form-field">
+                          <label className="form-label">Descrição</label>
+                          <input
+                            type="text"
+                            className="glass-input"
+                            placeholder="Descrição opcional da seção"
+                            value={sec.description}
+                            onChange={(e) => updateSection(sec.localId, 'description', e.target.value)}
+                            aria-label="Descrição da seção"
                           />
                         </div>
                       </div>

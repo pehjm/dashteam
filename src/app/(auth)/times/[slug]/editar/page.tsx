@@ -48,6 +48,7 @@ export default async function EditTeamPage({ params }: PageProps) {
         localId: String(s.id),
         type: s.type,
         label: s.label,
+        description: s.description ?? '',
         links: s.links.map((l) => ({
           id: l.id,
           localId: String(l.id),
