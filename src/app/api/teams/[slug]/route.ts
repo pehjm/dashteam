@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { isValidTeamColor } from '@/lib/team-colors'
+import { toSlug } from '@/lib/slug-utils'
 
 // ---------------------------------------------------------------------------
 // Allowed chat platforms
@@ -87,6 +88,27 @@ export async function PATCH(
     )
   }
 
+  // --- Recalculate slug from new name ---
+  const newSlug = toSlug(name.trim())
+
+  if (!newSlug) {
+    return NextResponse.json(
+      { error: 'O nome do time não gera um slug válido.' },
+      { status: 400 },
+    )
+  }
+
+  // Check slug collision only when the slug actually changes
+  if (newSlug !== slug) {
+    const collision = await db.team.findUnique({ where: { slug: newSlug } })
+    if (collision) {
+      return NextResponse.json(
+        { error: 'Já existe um time com esse nome.' },
+        { status: 409 },
+      )
+    }
+  }
+
   // --- Sync members ---
   const memberList = Array.isArray(members) ? (members as unknown[]) : []
 
@@ -101,11 +123,13 @@ export async function PATCH(
     )
     .map((m) => m.id as number)
 
+  try {
   await db.$transaction(async (tx) => {
-    // Update team
+    // Update team (slug may change when name changes)
     await tx.team.update({
       where: { id: teamId },
       data: {
+        slug: newSlug,
         name: name.trim(),
         description: typeof description === 'string' ? description.trim() : '',
         color,
@@ -159,6 +183,15 @@ export async function PATCH(
       }
     }
   })
+  } catch (err: unknown) {
+    if ((err as { code?: string })?.code === 'P2002') {
+      return NextResponse.json(
+        { error: 'Já existe um time com esse nome.' },
+        { status: 409 },
+      )
+    }
+    throw err
+  }
 
-  return NextResponse.json({ slug }, { status: 200 })
+  return NextResponse.json({ slug: newSlug }, { status: 200 })
 }

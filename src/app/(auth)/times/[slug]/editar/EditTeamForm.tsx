@@ -180,7 +180,8 @@ export function EditTeamForm({ slug, initialData, initialMembers }: EditTeamForm
       })
 
       if (res.ok) {
-        router.push(`/times/${slug}`)
+        const data = await res.json().catch(() => ({ slug }))
+        router.push(`/times/${typeof data.slug === 'string' ? data.slug : slug}`)
         return
       }
 
