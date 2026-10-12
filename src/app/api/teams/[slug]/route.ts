@@ -11,7 +11,21 @@ import { toSlug } from '@/lib/slug-utils'
 const VALID_PLATFORMS = ['slack', 'teams', 'discord', 'whatsapp', 'google-chat', 'telegram', '']
 
 // ---------------------------------------------------------------------------
-// PATCH /api/teams/[slug] — updates team data and syncs members (AD-3, AD-5, AD-9)
+// Section default labels by type
+// ---------------------------------------------------------------------------
+
+const SECTION_DEFAULT_LABELS: Record<string, string> = {
+  git: 'Git',
+  boards: 'Boards',
+  databases: 'Databases',
+  docs: 'Documentação',
+  custom: '',
+}
+
+const VALID_SECTION_TYPES = new Set(['git', 'boards', 'databases', 'docs', 'custom'])
+
+// ---------------------------------------------------------------------------
+// PATCH /api/teams/[slug] — updates team data, syncs members and sections (AD-3, AD-5, AD-9)
 // ---------------------------------------------------------------------------
 
 export async function PATCH(
@@ -56,6 +70,7 @@ export async function PATCH(
     color,
     chatPlatform = '',
     members = [],
+    sections = [],
   } = body as Record<string, unknown>
 
   // --- Validate required fields ---
@@ -113,7 +128,7 @@ export async function PATCH(
   const memberList = Array.isArray(members) ? (members as unknown[]) : []
 
   // IDs present in body with a valid positive existing id
-  const existingIds = memberList
+  const existingMemberIds = memberList
     .filter(
       (m): m is Record<string, unknown> =>
         m != null &&
@@ -123,66 +138,175 @@ export async function PATCH(
     )
     .map((m) => m.id as number)
 
+  // --- Sync sections ---
+  const sectionList = Array.isArray(sections) ? (sections as unknown[]) : []
+
+  const existingSectionIds = sectionList
+    .filter(
+      (s): s is Record<string, unknown> =>
+        s != null &&
+        typeof s === 'object' &&
+        typeof (s as Record<string, unknown>).id === 'number' &&
+        (s as Record<string, unknown>).id as number > 0,
+    )
+    .map((s) => s.id as number)
+
   try {
-  await db.$transaction(async (tx) => {
-    // Update team (slug may change when name changes)
-    await tx.team.update({
-      where: { id: teamId },
-      data: {
-        slug: newSlug,
-        name: name.trim(),
-        description: typeof description === 'string' ? description.trim() : '',
-        color,
-        chatPlatform,
-      },
-    })
+    await db.$transaction(async (tx) => {
+      // Update team (slug may change when name changes)
+      await tx.team.update({
+        where: { id: teamId },
+        data: {
+          slug: newSlug,
+          name: name.trim(),
+          description: typeof description === 'string' ? description.trim() : '',
+          color,
+          chatPlatform,
+        },
+      })
 
-    // Delete members in DB not present in body
-    await tx.member.deleteMany({
-      where: {
-        teamId,
-        id: { notIn: existingIds },
-      },
-    })
+      // ---- Members sync ----
 
-    // Upsert each member
-    for (const m of memberList) {
-      if (m == null || typeof m !== 'object') continue
-      const member = m as Record<string, unknown>
+      // Delete members in DB not present in body
+      await tx.member.deleteMany({
+        where: {
+          teamId,
+          id: { notIn: existingMemberIds },
+        },
+      })
 
-      const memberName = typeof member.name === 'string' ? member.name.trim() : ''
-      if (!memberName) continue // skip members without a name
+      // Upsert each member
+      for (const m of memberList) {
+        if (m == null || typeof m !== 'object') continue
+        const member = m as Record<string, unknown>
 
-      const memberRole = typeof member.role === 'string' ? member.role : ''
-      const rawChatPlatform = typeof member.chatPlatform === 'string' ? member.chatPlatform : ''
-      const memberChatPlatform = VALID_PLATFORMS.includes(rawChatPlatform) ? rawChatPlatform : ''
-      const memberChatUrl = typeof member.chatUrl === 'string' ? member.chatUrl : ''
+        const memberName = typeof member.name === 'string' ? member.name.trim() : ''
+        if (!memberName) continue // skip members without a name
 
-      if (typeof member.id === 'number' && member.id > 0) {
-        // Update existing member — scope to teamId to prevent cross-team mutation
-        await tx.member.update({
-          where: { id: member.id, teamId },
-          data: {
-            name: memberName,
-            role: memberRole,
-            chatPlatform: memberChatPlatform,
-            chatUrl: memberChatUrl,
-          },
-        })
-      } else {
-        // Create new member
-        await tx.member.create({
-          data: {
-            teamId,
-            name: memberName,
-            role: memberRole,
-            chatPlatform: memberChatPlatform,
-            chatUrl: memberChatUrl,
-          },
-        })
+        const memberRole = typeof member.role === 'string' ? member.role : ''
+        const rawChatPlatform = typeof member.chatPlatform === 'string' ? member.chatPlatform : ''
+        const memberChatPlatform = VALID_PLATFORMS.includes(rawChatPlatform) ? rawChatPlatform : ''
+        const memberChatUrl = typeof member.chatUrl === 'string' ? member.chatUrl : ''
+
+        if (typeof member.id === 'number' && member.id > 0) {
+          // Update existing member — scope to teamId to prevent cross-team mutation
+          await tx.member.update({
+            where: { id: member.id, teamId },
+            data: {
+              name: memberName,
+              role: memberRole,
+              chatPlatform: memberChatPlatform,
+              chatUrl: memberChatUrl,
+            },
+          })
+        } else {
+          // Create new member
+          await tx.member.create({
+            data: {
+              teamId,
+              name: memberName,
+              role: memberRole,
+              chatPlatform: memberChatPlatform,
+              chatUrl: memberChatUrl,
+            },
+          })
+        }
       }
-    }
-  })
+
+      // ---- Sections sync ----
+
+      // Delete sections not present in body — Link cascade handles their links (onDelete: Cascade)
+      await tx.section.deleteMany({
+        where: {
+          teamId,
+          type: { in: Array.from(VALID_SECTION_TYPES) },
+          id: { notIn: existingSectionIds },
+        },
+      })
+
+      // Upsert each section and its links
+      let sectionOrder = 0
+      for (const s of sectionList) {
+        if (s == null || typeof s !== 'object') continue
+        const section = s as Record<string, unknown>
+
+        const rawType = typeof section.type === 'string' ? section.type : ''
+        if (!VALID_SECTION_TYPES.has(rawType)) continue
+
+        const rawLabel = typeof section.label === 'string' ? section.label.trim() : ''
+        const label = rawLabel || SECTION_DEFAULT_LABELS[rawType] || ''
+
+        // custom type requires a label; non-custom types fall back to default
+        if (rawType === 'custom' && !rawLabel) continue
+        if (!label) continue
+
+        const order = sectionOrder++
+        let sectionId: number
+
+        if (typeof section.id === 'number' && section.id > 0) {
+          // Update existing section — scope to teamId (cross-team guard); persist type changes
+          await tx.section.update({
+            where: { id: section.id, teamId },
+            data: { type: rawType, label, order },
+          })
+          sectionId = section.id
+        } else {
+          // Create new section
+          const created = await tx.section.create({
+            data: { teamId, type: rawType, label, order, active: true },
+          })
+          sectionId = created.id
+        }
+
+        // ---- Links sync for this section ----
+
+        const linkList = Array.isArray(section.links) ? (section.links as unknown[]) : []
+
+        const existingLinkIds = linkList
+          .filter(
+            (l): l is Record<string, unknown> =>
+              l != null &&
+              typeof l === 'object' &&
+              typeof (l as Record<string, unknown>).id === 'number' &&
+              (l as Record<string, unknown>).id as number > 0,
+          )
+          .map((l) => l.id as number)
+
+        // Delete links in this section not present in body
+        await tx.link.deleteMany({
+          where: {
+            sectionId,
+            teamId,
+            id: { notIn: existingLinkIds },
+          },
+        })
+
+        // Upsert each link
+        for (const l of linkList) {
+          if (l == null || typeof l !== 'object') continue
+          const link = l as Record<string, unknown>
+
+          const linkName = typeof link.name === 'string' ? link.name.trim() : ''
+          if (!linkName) continue // skip links without a name
+
+          const hmlUrl = typeof link.hmlUrl === 'string' ? link.hmlUrl : ''
+          const prodUrl = typeof link.prodUrl === 'string' ? link.prodUrl : ''
+
+          if (typeof link.id === 'number' && link.id > 0) {
+            // Update existing link — scope to teamId + sectionId (cross-team and cross-section guard)
+            await tx.link.update({
+              where: { id: link.id, teamId, sectionId },
+              data: { name: linkName, hmlUrl, prodUrl },
+            })
+          } else {
+            // Create new link
+            await tx.link.create({
+              data: { teamId, sectionId, name: linkName, hmlUrl, prodUrl },
+            })
+          }
+        }
+      }
+    })
   } catch (err: unknown) {
     if ((err as { code?: string })?.code === 'P2002') {
       return NextResponse.json(

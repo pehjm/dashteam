@@ -20,6 +20,22 @@ interface MemberRow {
   chatUrl: string
 }
 
+interface LinkRow {
+  id?: number
+  localId: string
+  name: string
+  hmlUrl: string
+  prodUrl: string
+}
+
+interface SectionRow {
+  id?: number
+  localId: string
+  type: string   // 'git' | 'boards' | 'databases' | 'docs' | 'custom'
+  label: string
+  links: LinkRow[]
+}
+
 interface InitialData {
   name: string
   description: string
@@ -31,6 +47,7 @@ interface EditTeamFormProps {
   slug: string
   initialData: InitialData
   initialMembers: MemberRow[]
+  initialSections: SectionRow[]
 }
 
 // ---------------------------------------------------------------------------
@@ -60,6 +77,20 @@ const CHAT_PLATFORM_LABELS: Record<string, string> = {
   'google-chat': 'Google Chat',
   telegram: 'Telegram',
 }
+
+// ---------------------------------------------------------------------------
+// Section type display names
+// ---------------------------------------------------------------------------
+
+const SECTION_TYPE_LABELS: Record<string, string> = {
+  git: 'Git',
+  boards: 'Boards',
+  databases: 'Databases',
+  docs: 'Documentação',
+  custom: 'Personalizada',
+}
+
+const SECTION_TYPES = ['git', 'boards', 'databases', 'docs', 'custom'] as const
 
 // ---------------------------------------------------------------------------
 // Inline card preview
@@ -114,7 +145,7 @@ function CardPreview({ name, description, color, memberCount }: CardPreviewProps
 // EditTeamForm
 // ---------------------------------------------------------------------------
 
-export function EditTeamForm({ slug, initialData, initialMembers }: EditTeamFormProps) {
+export function EditTeamForm({ slug, initialData, initialMembers, initialSections }: EditTeamFormProps) {
   const router = useRouter()
   const formId = useId()
 
@@ -123,6 +154,8 @@ export function EditTeamForm({ slug, initialData, initialMembers }: EditTeamForm
   const [color, setColor] = useState<string>(initialData.color)
   const [chatPlatform, setChatPlatform] = useState<ChatPlatform | ''>(initialData.chatPlatform)
   const [members, setMembers] = useState<MemberRow[]>(initialMembers)
+  const [sections, setSections] = useState<SectionRow[]>(initialSections)
+  const [addSectionKey, setAddSectionKey] = useState(0)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
@@ -151,6 +184,78 @@ export function EditTeamForm({ slug, initialData, initialMembers }: EditTeamForm
     setMembers((prev) => prev.filter((m) => m.localId !== localId))
   }
 
+  // --- Section helpers ---
+
+  function addSection(type: string) {
+    setSections((prev) => [
+      ...prev,
+      {
+        localId: crypto.randomUUID(),
+        type,
+        label: SECTION_TYPE_LABELS[type] ?? type,
+        links: [],
+      },
+    ])
+  }
+
+  function updateSection(localId: string, field: keyof Pick<SectionRow, 'label' | 'type'>, value: string) {
+    setSections((prev) =>
+      prev.map((s) => (s.localId === localId ? { ...s, [field]: value } : s)),
+    )
+  }
+
+  function removeSection(localId: string) {
+    setSections((prev) => prev.filter((s) => s.localId !== localId))
+  }
+
+  // --- Link helpers ---
+
+  function addLink(sectionLocalId: string) {
+    setSections((prev) =>
+      prev.map((s) =>
+        s.localId === sectionLocalId
+          ? {
+              ...s,
+              links: [
+                ...s.links,
+                { localId: crypto.randomUUID(), name: '', hmlUrl: '', prodUrl: '' },
+              ],
+            }
+          : s,
+      ),
+    )
+  }
+
+  function updateLink(
+    sectionLocalId: string,
+    linkLocalId: string,
+    field: keyof Omit<LinkRow, 'id' | 'localId'>,
+    value: string,
+  ) {
+    setSections((prev) =>
+      prev.map((s) =>
+        s.localId === sectionLocalId
+          ? {
+              ...s,
+              links: s.links.map((l) =>
+                l.localId === linkLocalId ? { ...l, [field]: value } : l,
+              ),
+            }
+          : s,
+      ),
+    )
+  }
+
+  function removeLink(sectionLocalId: string, linkLocalId: string) {
+    setSections((prev) =>
+      prev.map((s) =>
+        s.localId === sectionLocalId
+          ? { ...s, links: s.links.filter((l) => l.localId !== linkLocalId) }
+          : s,
+      ),
+    )
+  }
+
   // --- Submit ---
 
   async function handleSubmit(e: React.FormEvent) {
@@ -175,6 +280,17 @@ export function EditTeamForm({ slug, initialData, initialMembers }: EditTeamForm
             role,
             chatPlatform: cp,
             chatUrl,
+          })),
+          sections: sections.map(({ id, type, label, links }) => ({
+            ...(id !== undefined ? { id } : {}),
+            type,
+            label,
+            links: links.map(({ id: lid, name: ln, hmlUrl, prodUrl }) => ({
+              ...(lid !== undefined ? { id: lid } : {}),
+              name: ln,
+              hmlUrl,
+              prodUrl,
+            })),
           })),
         }),
       })
@@ -309,7 +425,7 @@ export function EditTeamForm({ slug, initialData, initialMembers }: EditTeamForm
         </div>
 
         {/* ------------------------------------------------------------------ */}
-        {/* RIGHT COLUMN — members panel                                       */}
+        {/* RIGHT COLUMN — members panel + sections panel                      */}
         {/* ------------------------------------------------------------------ */}
         <div className="create-team__column create-team__column--right">
           {/* Members panel */}
@@ -390,6 +506,161 @@ export function EditTeamForm({ slug, initialData, initialMembers }: EditTeamForm
             >
               + Adicionar membro
             </button>
+          </section>
+
+          {/* ---------------------------------------------------------------- */}
+          {/* Sections panel                                                   */}
+          {/* ---------------------------------------------------------------- */}
+          <section className="create-team__section edit-sections__panel" aria-label="Seções">
+            <h2 className="create-team__section-title">
+              🔗 Seções
+            </h2>
+
+            {sections.length > 0 ? (
+              <div className="section-rows">
+                {sections.map((sec) => (
+                  <div key={sec.localId} className="section-row">
+                    {/* Section header row */}
+                    <div className="section-row__header">
+                      <div className="section-row__header-fields">
+                        <div className="form-field">
+                          <label className="form-label">Tipo</label>
+                          <select
+                            className="glass-input glass-select"
+                            value={sec.type}
+                            onChange={(e) => {
+                              updateSection(sec.localId, 'type', e.target.value)
+                              // Reset label to default when type changes
+                              if (e.target.value !== 'custom') {
+                                updateSection(sec.localId, 'label', SECTION_TYPE_LABELS[e.target.value] ?? e.target.value)
+                              }
+                            }}
+                            aria-label="Tipo da seção"
+                          >
+                            {SECTION_TYPES.map((t) => (
+                              <option key={t} value={t}>
+                                {SECTION_TYPE_LABELS[t]}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="form-field">
+                          <label className="form-label">
+                            Label{sec.type === 'custom' ? ' *' : ''}
+                          </label>
+                          <input
+                            type="text"
+                            className="glass-input"
+                            placeholder={sec.type === 'custom' ? 'Ex.: Swagger' : SECTION_TYPE_LABELS[sec.type] ?? ''}
+                            value={sec.label}
+                            onChange={(e) => updateSection(sec.localId, 'label', e.target.value)}
+                            aria-label="Label da seção"
+                          />
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn-ghost member-row__delete section-row__delete"
+                        onClick={() => removeSection(sec.localId)}
+                        aria-label={`Remover seção${sec.label ? ` ${sec.label}` : ''}`}
+                      >
+                        ✕
+                      </button>
+                    </div>
+
+                    {/* Links for this section */}
+                    {sec.links.length > 0 && (
+                      <div className="link-rows">
+                        <div className="link-row__header" aria-hidden="true">
+                          <span>Nome do link</span>
+                          <span>URL Homologação</span>
+                          <span>URL Produção</span>
+                          <span />
+                        </div>
+                        {sec.links.map((lnk) => (
+                          <div key={lnk.localId} className="link-row">
+                            <div className="link-row__fields">
+                              <input
+                                type="text"
+                                className="glass-input"
+                                placeholder="Nome"
+                                value={lnk.name}
+                                onChange={(e) =>
+                                  updateLink(sec.localId, lnk.localId, 'name', e.target.value)
+                                }
+                                aria-label="Nome do link"
+                              />
+                              <input
+                                type="url"
+                                className="glass-input"
+                                placeholder="https://hml…"
+                                value={lnk.hmlUrl}
+                                onChange={(e) =>
+                                  updateLink(sec.localId, lnk.localId, 'hmlUrl', e.target.value)
+                                }
+                                aria-label="URL de homologação"
+                              />
+                              <input
+                                type="url"
+                                className="glass-input"
+                                placeholder="https://prod…"
+                                value={lnk.prodUrl}
+                                onChange={(e) =>
+                                  updateLink(sec.localId, lnk.localId, 'prodUrl', e.target.value)
+                                }
+                                aria-label="URL de produção"
+                              />
+                              <button
+                                type="button"
+                                className="btn-ghost member-row__delete"
+                                onClick={() => removeLink(sec.localId, lnk.localId)}
+                                aria-label={`Remover link${lnk.name ? ` ${lnk.name}` : ''}`}
+                              >
+                                ✕
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      className="btn-outline-accent member-add-btn section-row__add-link"
+                      onClick={() => addLink(sec.localId)}
+                    >
+                      + Adicionar link
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="members-empty-note">Nenhuma seção adicionada ainda.</p>
+            )}
+
+            {/* Add section control */}
+            <div className="edit-sections__add">
+              <select
+                key={addSectionKey}
+                className="glass-input glass-select edit-sections__type-select"
+                id={`${formId}-add-section-type`}
+                value=""
+                onChange={(e) => {
+                  if (e.target.value) {
+                    addSection(e.target.value)
+                    setAddSectionKey((k) => k + 1)
+                  }
+                }}
+                aria-label="Selecionar tipo de seção para adicionar"
+              >
+                <option value="" disabled>Adicionar seção…</option>
+                {SECTION_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {SECTION_TYPE_LABELS[t]}
+                  </option>
+                ))}
+              </select>
+            </div>
           </section>
         </div>
       </form>

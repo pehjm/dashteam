@@ -12,7 +12,14 @@ export default async function EditTeamPage({ params }: PageProps) {
 
   const team = await db.team.findUnique({
     where: { slug },
-    include: { members: { orderBy: { id: 'asc' } } },
+    include: {
+      members: { orderBy: { id: 'asc' } },
+      sections: {
+        where: { type: { in: ['git', 'boards', 'databases', 'docs', 'custom'] } },
+        orderBy: { order: 'asc' },
+        include: { links: { orderBy: { id: 'asc' } } },
+      },
+    },
   })
 
   if (!team || team.status !== 'approved') {
@@ -35,6 +42,19 @@ export default async function EditTeamPage({ params }: PageProps) {
         role: m.role,
         chatPlatform: m.chatPlatform,
         chatUrl: m.chatUrl,
+      }))}
+      initialSections={team.sections.map((s) => ({
+        id: s.id,
+        localId: String(s.id),
+        type: s.type,
+        label: s.label,
+        links: s.links.map((l) => ({
+          id: l.id,
+          localId: String(l.id),
+          name: l.name,
+          hmlUrl: l.hmlUrl,
+          prodUrl: l.prodUrl,
+        })),
       }))}
     />
   )

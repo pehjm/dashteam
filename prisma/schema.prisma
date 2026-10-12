@@ -67,7 +67,8 @@ model Link {
   teamId    Int
   sectionId Int
   name      String
-  url       String
+  hmlUrl    String @default("")
+  prodUrl   String @default("")
 
   team    Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
   section Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)

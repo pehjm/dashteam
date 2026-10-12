@@ -69,5 +69,6 @@ export interface Link {
   teamId: number
   sectionId: number
   name: string
-  url: string
+  hmlUrl: string
+  prodUrl: string
 }
